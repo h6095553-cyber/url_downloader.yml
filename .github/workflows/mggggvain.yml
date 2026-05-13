@@ -1,0 +1,16 @@
+  - name: "📥 Direct Downloader"
+        if: env.MODE == 'direct' && steps.parser.outputs.status == 'ok'
+        run: |
+          TOTAL=$URL_COUNT
+          CURRENT=0
+          SUCCESS=0
+          while IFS= read -r URL; do
+            [ -z "$URL" ] && continue
+            CURRENT=$((CURRENT + 1))
+            cd "$OUTPUT_FOLDER"
+            FILENAME=$(basename "$URL" | cut -d'?' -f1)
+            [ -z "$FILENAME" ] && FILENAME="downloaded_$CURRENT"
+            wget -c --no-check-certificate --tries=10 -O "$FILENAME" "$URL" && SUCCESS=$((SUCCESS + 1))
+            cd ..
+          done < url_list.txt
+          echo "✅ Direct: $SUCCESS/$TOTAL"
